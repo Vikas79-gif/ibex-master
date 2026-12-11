@@ -1,35 +1,146 @@
-[Ibex OpenTitan configuration Nightly Regression](https://ibex.reports.lowrisc.org/opentitan/latest/report.html)
 <a href="https://ibex.reports.lowrisc.org/opentitan/latest/report.html">
-  <img src="https://ibex.reports.lowrisc.org/opentitan/latest/summary.svg">
+  <img src="https://ibex.reports.lowrisc.org/opentitan/latest/summary.svg" alt="Ibex OpenTitan configuration Nightly Regression">
 </a>
 
 # Ibex RISC-V Core
 
-Ibex is a production-quality open source 32-bit RISC-V CPU core written in
-SystemVerilog. The CPU core is heavily parametrizable and well suited for
-embedded control applications. Ibex is being extensively verified and has
-seen multiple tape-outs. Ibex supports the Integer (I) or Embedded (E),
-Integer Multiplication and Division (M), Compressed (C), and B (Bit
-Manipulation) extensions.
+<p align="center">
+  <img src="doc/03_reference/images/blockdiagram.svg" alt="Ibex Block Diagram" width="650">
+</p>
 
-<p align="center"><img src="doc/03_reference/images/blockdiagram.svg" width="650"></p>
+Ibex is a production-quality open source 32-bit RISC-V CPU core written in SystemVerilog. The CPU core is heavily parametrizable and well suited for embedded control applications. Ibex is being extensively verified and has seen multiple tape-outs. Ibex supports the Integer (I) or Embedded (E), Integer Multiplication and Division (M), Compressed (C), and B (Bit Manipulation) extensions.
 
-Ibex was initially developed as part of the [PULP platform](https://www.pulp-platform.org)
-under the name ["Zero-riscy"](https://doi.org/10.1109/PATMOS.2017.8106976), and has been
-contributed to [lowRISC](https://www.lowrisc.org) who maintains it and develops it further. It is
-under active development.
+---
 
-Ibex supports [RV32I](https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html) and
-[CHERIoT 1.0](https://github.com/CHERIoT-Platform/cheriot-sail/releases/download/v1.0/cheriot-architecture-v1.0.pdf)
-as base ISAs. The CHERIoT implementation was originally developed by Microsoft in the
-[cheriot-ibex](https://github.com/microsoft/cheriot-ibex) repository.
+## Quick Start (Windows)
+
+Get started quickly with the Ibex Simple System simulator:
+
+```bash
+cd C:\ibex-master
+MSYS_NO_PATHCONV=1 ./run_ibex.sh
+```
+
+For non-Git-Bash terminals (PowerShell):
+
+```powershell
+$env:MSYS_NO_PATHCONV=1
+.\run_ibex.sh
+```
+
+**Expected output:**
+
+```
+Hello simple system
+DEADBEEF
+BAADF00D
+Tick!
+Tock!
+Tick!
+Tock!
+Tick!
+```
+
+---
+
+## Deployment Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        WINDOWS HOST                                  │
+│  ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐ │
+│  │  ibex-master/   │    │  C:\ibex-tools/  │    │  docker ps     │ │
+│  │  run_ibex.sh ──►│    │  riscv/         │    │  (monitor)     │ │
+│  │  setup_run.sh ──┼───►│  verilator/     │◄───┼── docker logs  │ │
+│  │  DEPLOYMENT.md │    │  (cached)       │    │                 │ │
+│  └─────────────────┘    └──────────────────┘    └─────────────────┘ │
+│                               │                                   │
+│  ┌─────────────────┐          ▼                     ┌─────────────┐ │
+│  │                 │    ┌───────────┐               │             │ │
+│  │   Docker        │    │ Mount     │               │   Output    │ │
+│  │   Container     │◄──►│ Volumes   │               │  Files      │ │
+│  │   Ubuntu 22.04  │    │           │               │             │ │
+│  │                 │    │           │               │             │ │
+│  └────────┬────────┘    └─────┬─────┘               └─────┬───────┘ │
+│           │                   │                           │         │
+│  ┌────────▼────────┐   ┌──────▼──────┐          ┌─────────▼───────┐ │
+│  │  /ibex          │   │ /tools      │          │ Output Files    │ │
+│  │                 │   │             │          │                 │ │
+│  │  ┌───────────┐  │   │  ┌───────┐  │          │  ibex_simple_   │ │
+│  │  │ setup_run │  │   │  │RISC-V │  │          │  system.log     │ │
+│  │  │ run_ibex  │──┼──►│  │GCC    │──┼──┐      │  ┌─────────────┐ │ │
+│  │  │ MAKE      │  │   │  │10.2.0 │  │  │      │  │Hello simple │ │ │
+│  │  │ FUSESOC   │  │   │  └───────┘  │  │      │  │system       │ │ │
+│  │  │ VERILATOR │──┼──►│           │  │      │  │DEADBEEF     │ │ │
+│  │  │ PYTHON    │  │   │  ┌───────┐  │  │      │  │BAADF00D     │ │ │
+│  │  └───────────┘  │   │  │VERI-  │  │  │      │  │Tick!/Tock!  │ │ │
+│  │                 │   │  │LATOR  │  │  │      │  └─────────────┘ │ │
+│  │  ┌───────────┐  │   │  │4.210  │  │  │      │  ┌─────────────┐ │ │
+│  │  │ RTL Code  │  │   │  └───────┘  │  │      │  │trace_core   │ │ │
+│  │  │           │  │   │           │  │      │  │.log          │ │ │
+│  │  │ hello_test│──┼──►│  ┌───────┐  │  │      │  └─────────────┘ │ │
+│  │  │           │  │   │  │PYTHON │  │  │      │  ┌─────────────┐ │ │
+│  │  │ ibex_top  │  │   │  │packaging│  │      │  │Vibex_simple │ │ │
+│  │  │           │  │   │  └───────┘  │  │      │  │_system       │ │ │
+│  │  └───────────┘  │   │             │  │      │  │(executable) │ │ │
+│  │                 │   │             │  │      │  └─────────────┘ │ │
+│  └─────────────────┘   └──────┬──────┘  │      └─────────────────┘ │
+│                                │         │                          │
+│                                ▼         ▼                          │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │                    LINUX BUILD ENVIRONMENT                     │  │
+│  │  ibex_top.sv ───┐                                               │  │
+│  │  ibex_core.sv ───┼──► Verilator 4.210 ──► Vibex_simple_system  │  │
+│  │  simple_system ──┘                           (executable)       │  │
+│  │                                                                 │  │
+│  │  hello_test.c ──► riscv32-unknown-elf-gcc ──► hello_test.vmem  │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Deployment Pipeline
+
+```
+Source Code (C/SV) ──► Toolchain (GCC) ──► Object Files ──► VMEM
+      │                    │                    │           │
+      │       ┌────────────┘                    │           │
+      │       │                                 │           │
+      │  ┌────▼────┐                    ┌───────▼──────┐    │
+      │  │  RISC-V │                    │ Fusesoc      │    │
+      │  │  GCC    │                    │ + Verilator  │    │
+      │  │ 10.2.0  │                    │ 4.210        │    │
+      │  └────┬────┘                    └───────┬──────┘    │
+      │       │                                 │           │
+      └───────┼─────────────────────────────────┼───────────┘
+              │                                 │
+              ▼                                 ▼
+    ┌──────────────────┐              ┌──────────────────┐
+    │  hello_test.elf  │              │  Simulator       │
+    │  (baremetal)     │─────────────►│  (Vibex)         │
+    └──────────────────┘              └────────┬─────────┘
+                                                │
+                                                ▼
+                                      ┌──────────────────┐
+                                      │  Simulation      │
+                                      │  Output          │
+                                      └────────┬─────────┘
+                                             │
+                    ┌──────────────────────┼──────────────────────┐
+                    │                      │                      │
+                    ▼                      ▼                      ▼
+            ┌─────────────┐      ┌─────────────┐      ┌─────────────┐
+            │ ibex_simple │      │ trace_core  │      │ Performance │
+            │ _system.log │      │ .log        │      │ Counters    │
+            └─────────────┘      └─────────────┘      └─────────────┘
+```
+
+---
 
 ## Configuration
 
-Ibex offers several configuration parameters to meet the needs of various application scenarios.
-The options include different choices for the architecture of the multiplier unit, as well as a range of performance and security features.
-The table below indicates performance, area and verification status for a few selected configurations.
-These are configurations on which lowRISC is focusing for performance evaluation and design verification (see [supported configs](ibex_configs.yaml)).
+Ibex offers several configuration parameters to meet the needs of various application scenarios. The options include different choices for the architecture of the multiplier unit, as well as a range of performance and security features. The table below indicates performance, area and verification status for a few selected configurations. These are configurations on which lowRISC is focusing for performance evaluation and design verification (see [supported configs](ibex_configs.yaml)).
 
 | Config | "micro" | "small" | "maxperf" | "maxperf-pmp-bmfull" |
 | ------ | ------- | --------| ----------| -------------------- |
@@ -55,11 +166,15 @@ Notes:
 * The ratified v.1.0.0 RISC-V Bit-Manipulation Extension (Zba, Zbb, Zbc, Zbs) is supported, as well as the ratified Zbkb and Zbkx sub-extensions of the RISC-V Scalar Cryptography Extension.
   See [Standards Compliance](https://ibex-core.readthedocs.io/en/latest/01_overview/compliance.html) in the Ibex documentation for more information.
 
+---
+
 ## Documentation
 
 The Ibex user manual can be
 [read online at ReadTheDocs](https://ibex-core.readthedocs.io/en/latest/). It is also contained in
 the `doc` folder of this repository.
+
+---
 
 ## Examples
 
@@ -72,16 +187,60 @@ In particular it includes a integration of the [PULP RISC-V debug module](https:
 It targets the [Arty A7 FPGA board from Digilent](https://digilent.com/shop/arty-a7-artix-7-fpga-development-board/) and supports debugging via OpenOCD and GDB over USB (no external JTAG probe required).
 The Ibex Demo System is maintained by lowRISC but is not an official part of Ibex.
 
+---
+
+## Deployment Procedure
+
+### Windows (Docker-based)
+
+```bash
+cd C:\ibex-master
+MSYS_NO_PATHCONV=1 ./run_ibex.sh
+```
+
+For non-Git-Bash terminals (PowerShell):
+
+```powershell
+$env:MSYS_NO_PATHCONV=1; .\run_ibex.sh
+```
+
+**Expected output:**
+
+```
+Hello simple system
+DEADBEEF
+BAADF00D
+Tick!
+Tock!
+Tick!
+Tock!
+Tick!
+```
+
+### Linux (Direct)
+
+```bash
+# Install dependencies (Ubuntu/Debian)
+sudo apt-get install -y make python3 python3-pip verilator gcc
+
+# Install Python tools
+pip3 install fusesoc packaging
+
+# Build and run
+./run_ibex.sh
+```
+
+---
+
 ## Contributing
 
-We highly appreciate community contributions. To ease our work of reviewing your contributions,
-please:
+We highly appreciate community contributions. To ease our work of reviewing your contributions, please:
 
 * Create your own fork to commit your changes and then open a Pull Request.
 * Split large contributions into smaller commits addressing individual changes or bug fixes. Do not
   mix unrelated changes into the same commit!
 * Write meaningful commit messages. For more information, please check out the [contribution
-  guide](https://github.com/lowrisc/ibex/blob/master/CONTRIBUTING.md).
+  guide](https://github.com/lowRISC/ibex/blob/master/CONTRIBUTING.md).
 * If asked to modify your changes, do fixup your commits and rebase your branch to maintain a
   clean history.
 * Sign our [contributors license agreement
@@ -96,7 +255,9 @@ All C and C++ code should be formatted with clang-format before committing.
 Either run `clang-format -i filename.cc` or `git clang-format` on added files.
 
 To get started, please check out the ["Good First Issue"
- list](https://github.com/lowrisc/ibex/issues?q=is%3Aissue+is%3Aopen+label%3A%22Good+First+Issue%22).
+ list](https://github.com/lowrisc/ibex/issues?q=is%3Aissue%is%3Aopen%label%3A%22Good%20First%20Issue%22).
+
+---
 
 ## Issues and Troubleshooting
 
