@@ -2,9 +2,13 @@
 
 ## Visual Deployment Overview (Dark Theme)
 
+<div align="center">
+
+### 🚀 Deployment Pipeline
+
 ```
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║                           🚀 IBEX DEPLOYMENT PIPELINE 🚀                       ║
+║                         🚀 IBEX DEPLOYMENT PIPELINE 🚀                       ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║   🌐 WINDOWS HOST                                                           ║
@@ -39,10 +43,9 @@
 ║   │   └── verilator/v4.210/ (Verilator 4.210)                       │    ║
 ║   │                                                                     │    ║
 ║   └─────────────────────────────────────────────────────────────────────┘    ║
-║                        │                                        │             ║
-║                        ▼                                        ▼             ║
+║                                                                              ║
 ║   ┌─────────────────────────────────────────────────────────────────────┐    ║
-║   │                    📦 OUTPUT ARTIFACTS                               │    ║
+║   │                   📦 OUTPUT ARTIFACTS                               │    ║
 ║   │                                                                     │    ║
 ║   │   📄 ibex_simple_system.log      ⏱️  0.05s runtime                │    ║
 ║   │      "Hello simple system"          "DEADBEEF"          "BAADF00D"   │    ║
@@ -61,9 +64,13 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 ```
 
+</div>
+
 ---
 
-## Deployment Pipeline
+## ⚙️ Deployment Pipeline
+
+<div align="center">
 
 ```
                     🔧 TOOLCHAIN PIPELINE
@@ -90,11 +97,10 @@
 │   └─────────────────┘    ══════════════════════════════════════    └─────────┘ │
 │           │                                           │                    │
 │           │                                           ▼                    │
-│           │                                  ┌─────────────────┐           │
-│           │                                  │  Vibex_simple_  │           │
-│           │                                  │  system (exe)   │           │
-│           │                                  └─────────────────┘           │
-│           │                                           │                    │
+│           │                                  ┌─────────────────┐               │
+│           │                                  │  Vibex_simple_  │               │
+│           │                                  │  system (exe)   │               │
+│           │                                  └─────────────────┘               │
 │           └───────────────────────────────────────────┘                    │
 │                      (execution step)                                      │
 │                                                                              │
@@ -116,14 +122,18 @@
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
+</div>
+
 ---
 
-## Deployment Timeline
+## ⏱️ Build Timeline
+
+<div align="center">
 
 ```
-⏱️  BUILD TIMELINE (First Run)
+🔄  FIRST RUN (≈3-5 minutes)
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  Phase 1: Environment Setup (≈15s)                                        │
+│  Phase 1: Environment Setup (≈15s)                                          │
 │  ├─ apt-get update & install deps                                          │
 │  ├─ pip install fusesoc, packaging                                        │
 │  └─ export PATH for RISC-V + Verilator                                    │
@@ -147,18 +157,22 @@
 │  └─ Generate output logs and trace                                         │
 └─────────────────────────────────────────────────────────────────────────────┘
 
-⚡  BUILD TIMELINE (Subsequent Runs)
+⚡  SUBSEQUENT RUNS (≈10s total)
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  Only recompile changed files (≈10s total)                                  │
+│  Only recompile changed files                                               │
 │  ├─ hello_test already built                                               │
 │  ├─ Vibex_simple_system from cache                                         │
 │  └─ Run simulation ≈0.05s                                                  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
+</div>
+
 ---
 
-## Build Summary Table
+## 📊 Build Summary Table
+
+<div align="center">
 
 | Stage | Duration | Key Output | Status |
 |-------|----------|------------|--------|
@@ -169,9 +183,13 @@
 | **Simulation** | ~0.05s | Logs, trace | 🟢 Complete |
 | **Total (First Run)** | **~3-5 min** | All artifacts | 🎉 Done |
 
+</div>
+
 ---
 
-## Configuration Matrix
+## 🧪 Configuration Matrix
+
+<div align="center">
 
 ```
 ┌─────────────────┬───────────┬─────────────┬────────────────┬──────────────┐
@@ -184,25 +202,48 @@
 └─────────────────┴───────────┴─────────────┴────────────────┴──────────────┘
 ```
 
+</div>
+
 ---
 
-## Success Criteria
+## ✅ Success Criteria
 
-✅ **Deployment Successful When:**
+<div align="center">
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │  [✓] Docker container runs Ubuntu 22.04                                     │
-│  [✓] RISC-V GCC 10.2.0 available                                             │
+│  [✓] RISC-V GCC 10.2.0 available                                           │
 │  [✓] Verilator 4.210 available                                               │
 │  [✓] Fusesoc 2.4.3 configured                                              │
 │  [✓] hello_test compiled successfully                                        │
 │  [✓] Vibex_simple_system executable built                                    │
 │  [✓] Simulation completes without error                                    │
 │  [✓] ibex_simple_system.log contains expected output                       │
-│  [✓] 13,268 cycles executed in <1s                                           │
+│  [✓] 13,268 cycles executed in <1s                                         │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+</div>
+
+---
+
+## Color Legend Reference
+
+| Symbol | Meaning |
+|--------|---------|
+| 🟢 | Success / Complete |
+| ⚠️ | Warning / Amber (needs attention) |
+| ⚠️ | Amber (experimental) |
+| ✅ | Green (verified) |
+| 🔧 | Tool / Build Command |
+| 📥 | Input / Source |
+| 📤 | Output / Artifact |
+| 📊 | Data / Results |
+| ⏱️ | Timeline / Duration |
+| 🐳 | Docker / Container |
+| 🌐 | Host System |
+| 🔨 | Build Process |
 
 ---
 
